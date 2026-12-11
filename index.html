@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101713">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Xbox Savings">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Xbox Savings</title>
+<style>
+:root{color-scheme:dark;--bg:#0c120f;--panel:#151f19;--panel2:#1c2921;--line:#2c3a31;--green:#71d58b;--muted:#a8b7ad;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#132219,#090d0b 55%);color:#f4f8f5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom));min-height:100vh}
+main{max-width:540px;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:center;padding:18px 2px 14px}.brand{font-size:22px;font-weight:850;letter-spacing:.5px}.brand span{color:var(--green)}.tag{font-size:11px;color:var(--green);border:1px solid #42664d;border-radius:99px;padding:6px 9px}
+.card{background:rgba(21,31,25,.96);border:1px solid var(--line);border-radius:20px;padding:18px;margin:12px 0;box-shadow:0 10px 30px #0003}.eyebrow{font-size:11px;letter-spacing:1.2px;color:var(--muted);font-weight:700}.balance{font-size:38px;font-weight:850;margin:8px 0 14px;letter-spacing:-1px}.green{color:var(--green)}.row{display:flex;justify-content:space-between;gap:12px;align-items:center}.small{font-size:12px;color:var(--muted)}.track{height:10px;background:#2b382f;border-radius:99px;overflow:hidden;margin:10px 0}.fill{height:100%;width:0;background:linear-gradient(90deg,#47ad66,#91e6a5);border-radius:99px;transition:width .2s}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:var(--panel2);border-radius:13px;padding:12px}.stat b{display:block;font-size:18px;margin-top:5px}
+h2{font-size:17px;margin:0 0 14px}label{display:block;font-size:12px;color:var(--muted);margin:12px 0 6px}input,select{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:#0e1711;color:white;font-size:16px;outline:none}input:focus,select:focus{border-color:var(--green)}.switch{display:grid;grid-template-columns:1fr 1fr;gap:8px}.switch button,.primary,.secondary,.danger{border:0;border-radius:12px;padding:13px;font-size:14px;font-weight:750;cursor:pointer}.switch button{background:#243128;color:#dce9df}.switch button.active{background:#245b35;color:white}.switch button.minus.active{background:#653333}.primary{background:var(--green);color:#09200f;width:100%;margin-top:14px}.secondary{background:#27352c;color:#f3fff5}.danger{background:#422626;color:#ffc4c4}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}.movement{display:flex;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}.movement:last-child{border:0}.movement strong{display:block;font-size:14px}.amount{font-weight:800;white-space:nowrap}.plus{color:var(--green)}.minusText{color:var(--red)}.empty{text-align:center;color:var(--muted);padding:20px 0;font-size:13px}.foot{text-align:center;color:#829187;font-size:11px;padding:10px}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><div class="brand">XBOX <span>SAVINGS</span></div><div class="tag">MI META 🎮</div></div>
+ <section class="card">
+  <div class="eyebrow">DINERO AHORRADO</div>
+  <div class="balance green" id="balance">$0.00</div>
+  <div class="row small"><span>Progreso hacia $24,000</span><b id="percent">0%</b></div>
+  <div class="track"><div class="fill" id="bar"></div></div>
+  <div class="row small"><span id="remaining">Faltan $24,000.00</span><span>Meta: $24,000</span></div>
+ </section>
+ <section class="stats">
+  <div class="stat"><span class="small">Ahorro semanal planeado</span><b class="green">$500</b></div>
+  <div class="stat"><span class="small">Días de ahorro</span><b>Lun–Vie</b></div>
+ </section>
+ <section class="card">
+  <h2>Registrar movimiento</h2>
+  <div class="switch"><button id="addMode" class="active" type="button">＋ Sumar</button><button id="subMode" class="minus" type="button">－ Restar</button></div>
+  <label for="amount">Cantidad (MXN)</label><input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Ej. 100">
+  <label for="date">Fecha</label><input id="date" type="date">
+  <label for="note">Descripción</label><input id="note" maxlength="60" placeholder="Ej. Ahorro del lunes">
+  <button class="primary" id="save">Añadir dinero</button>
+  <p class="hint" id="message" role="status"></p>
+ </section>
+ <section class="card">
+  <div class="row"><h2>Historial</h2><span class="small" id="count">0 movimientos</span></div>
+  <div id="history"><div class="empty">Todavía no hay movimientos.<br>Registra tu primer ahorro.</div></div>
+  <div class="actions" style="margin-top:12px">
+   <button class="secondary" id="export">Exportar CSV</button>
+   <button class="danger" id="clear">Borrar historial</button>
+  </div>
+ </section>
+ <div class="foot">Tus movimientos se guardan en este dispositivo. No borres los datos del navegador.</div>
+</main>
+<script>
+const KEY='xboxSavingsDataV1', GOAL=24000;
+let state={balance:0,history:[],mode:'add'};
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(n);
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.history)){state=s;state.mode='add';}}catch(e){}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(state));}
+function render(){
+ $('balance').textContent=money(state.balance);
+ const p=Math.min(100,state.balance/GOAL*100);
+ $('percent').textContent=p.toFixed(1)+'%';$('bar').style.width=p+'%';
+ $('remaining').textContent=state.balance>=GOAL?'¡Meta alcanzada!':`Faltan ${money(GOAL-state.balance)}`;
+ $('count').textContent=state.history.length+' movimientos';
+ const host=$('history');
+ if(!state.history.length){host.innerHTML='<div class="empty">Todavía no hay movimientos.<br>Registra tu primer ahorro.</div>';return;}
+ host.innerHTML='';
+ [...state.history].reverse().forEach(m=>{
+  const div=document.createElement('div');div.className='movement';
+  const left=document.createElement('div');const title=document.createElement('strong');title.textContent=m.note||'Movimiento';
+  const sub=document.createElement('div');sub.className='small';sub.textContent=m.date+' · Saldo: '+money(m.balanceAfter);
+  left.append(title,sub);const amt=document.createElement('div');amt.className='amount '+(m.type==='add'?'plus':'minusText');amt.textContent=(m.type==='add'?'+':'−')+money(m.amount);
+  div.append(left,amt);host.append(div);
+ });
+}
+function mode(m){state.mode=m;$('addMode').classList.toggle('active',m==='add');$('subMode').classList.toggle('active',m==='sub');$('save').textContent=m==='add'?'Añadir dinero':'Registrar retiro';$('message').textContent='';}
+$('addMode').onclick=()=>mode('add');$('subMode').onclick=()=>mode('sub');
+$('save').onclick=()=>{
+ const amount=Number($('amount').value),date=$('date').value,note=$('note').value.trim();
+ if(!Number.isFinite(amount)||amount<=0){$('message').textContent='Escribe una cantidad mayor que cero.';return;}
+ if(!date){$('message').textContent='Selecciona una fecha.';return;}
+ if(state.mode==='sub'&&amount>state.balance){$('message').textContent='No tienes suficiente saldo para ese retiro.';return;}
+ state.balance=Math.round((state.balance+(state.mode==='add'?amount:-amount))*100)/100;
+ state.history.push({type:state.mode,amount,date,note:note|| (state.mode==='add'?'Ahorro':'Retiro'),balanceAfter:state.balance});
+ persist();render();$('amount').value='';$('note').value='';$('message').textContent='Movimiento guardado correctamente.';
+};
+$('export').onclick=()=>{
+ if(!state.history.length){$('message').textContent='No hay movimientos para exportar.';return;}
+ const rows=[['Tipo','Cantidad MXN','Fecha','Descripción','Saldo después'],...state.history.map(m=>[m.type==='add'?'Suma':'Resta',m.amount,m.date,m.note,m.balanceAfter])];
+ const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='mi-ahorro-xbox.csv';a.click();URL.revokeObjectURL(a.href);
+};
+$('clear').onclick=()=>{if(confirm('¿Seguro que quieres borrar todo el historial y reiniciar tu saldo? Esta acción no se puede deshacer.')){state={balance:0,history:[],mode:'add'};persist();render();mode('add');}};
+$('date').value=new Date().toISOString().slice(0,10);
+load();render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
